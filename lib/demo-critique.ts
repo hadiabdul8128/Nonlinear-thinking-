@@ -5,6 +5,10 @@ function clamp(n: number): number {
   return Math.min(10, Math.max(1, Math.round(n)));
 }
 
+function clampPercent(n: number): number {
+  return Math.min(100, Math.max(1, Math.round(n)));
+}
+
 function seedFromText(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -57,7 +61,7 @@ export function buildRuleBasedCritique(input: {
       marketInsight +
       distributionThinking) /
     6;
-  const overallScore = clamp(Math.round((avg / 10) * 100));
+  const overallScore = clampPercent((avg / 10) * 100);
 
   const weakest = ([
     ["divergence", divergence],

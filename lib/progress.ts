@@ -36,9 +36,9 @@ export function saveProgress(p: UserProgress): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
 }
 
-export function updateStreak(lastDateISO: string): UserProgress {
-  const p = getProgress();
-  const today = new Date().toISOString().slice(0, 10);
+function applyStreak(p: UserProgress, trainingDateISO: string): UserProgress {
+  const date = trainingDateISO || new Date().toISOString();
+  const today = date.slice(0, 10);
   const last = p.lastTrainingDate?.slice(0, 10);
 
   if (!last) {
@@ -55,7 +55,12 @@ export function updateStreak(lastDateISO: string): UserProgress {
     else if (diffDays > 1) p.dailyStreak = 1;
   }
 
-  p.lastTrainingDate = lastDateISO || new Date().toISOString();
+  p.lastTrainingDate = date;
+  return p;
+}
+
+export function updateStreak(lastDateISO: string): UserProgress {
+  const p = applyStreak(getProgress(), lastDateISO);
   saveProgress(p);
   return p;
 }
@@ -129,7 +134,7 @@ export function saveTrainingSession(payload: {
   p.scoreHistory = [entry, ...p.scoreHistory].slice(0, 80);
   p.sessionsCompleted += 1;
   bumpTechnique(p.techniqueStats, payload.techniqueName, payload.attemptTwoOverall);
-  updateStreak(entry.date);
+  applyStreak(p, entry.date);
   saveProgress(p);
   return p;
 }
